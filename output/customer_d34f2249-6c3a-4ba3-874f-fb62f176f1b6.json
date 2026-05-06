@@ -1,0 +1,16 @@
+{
+    "name": "Sunil Ranjan",
+    "gender": "Unknown",
+    "dob": "1986-03-07",
+    "age": 40,
+    "annual_income": 30000.0,
+    "monthly_housing": 1000.0,
+    "debt_to_income_ratio": 40.0,
+    "employment_status": "Employed",
+    "has_savings": false,
+    "segment": "Middle Age (35-49) - Lower Middle Income",
+    "income_group": "Lower Middle Income",
+    "age_group": "Middle Age (35-49)",
+    "user_id": "d34f2249-6c3a-4ba3-874f-fb62f176f1b6",
+    "timestamp": "2026-05-05T20:50:13.167302"
+}

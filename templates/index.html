@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TD Bank - Personal Banking Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 700px;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chat-header .logo {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #4CAF50;
+            font-size: 20px;
+        }
+
+        .chat-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .chat-header .status {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .message.bot {
+            flex-direction: row;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .message.bot .message-avatar {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+        }
+
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-top-left-radius: 4px;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-top-right-radius: 4px;
+        }
+
+        .message-content strong {
+            font-weight: 600;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 12px 16px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 18px;
+            border-top-left-radius: 4px;
+            width: fit-content;
+            margin-bottom: 15px;
+            margin-left: 50px;
+        }
+
+        .typing-indicator.active {
+            display: block;
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #4CAF50;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .chat-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+            flex-direction: column;
+        }
+
+        .chat-input .text-input-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+            width: 100%;
+        }
+
+        .chat-input input:focus {
+            border-color: #4CAF50;
+        }
+
+        .chat-input button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .chat-input button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .chat-input button:active {
+            transform: translateY(0);
+        }
+
+        .chat-input button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .reset-button {
+            padding: 8px 16px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-left: auto;
+        }
+
+        .profile-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .profile-card h3 {
+            color: #4CAF50;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .profile-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .profile-card li {
+            padding: 5px 0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .offer-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #4CAF50;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .offer-card h4 {
+            color: #4CAF50;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .offer-card p {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .offer-card .priority {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .offer-card .priority.High {
+            background: #ffeb3b;
+            color: #f57f17;
+        }
+
+        .offer-card .priority.Medium {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .checkbox-container {
+            display: none;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .checkbox-container.active {
+            display: block;
+        }
+
+        .checkbox-container h4 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .checkbox-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            justify-content: flex-start;
+            text-align: left;
+        }
+
+        .checkbox-option input[type="radio"] {
+            margin: 0;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .checkbox-option label {
+            cursor: pointer;
+            font-size: 14px;
+            color: #555;
+            flex: 1;
+            text-align: left;
+        }
+
+        .checkbox-option:hover {
+            background-color: #f0f0f0;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 600px) {
+            .chat-container {
+                height: 100vh;
+                border-radius: 0;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="logo">TD</div>
+            <div>
+                <h1>TD Bank Assistant</h1>
+                <div class="status">● Online - Here to help you</div>
+            </div>
+            <button class="reset-button" onclick="resetChat()">New Chat</button>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="typing-indicator" id="typingIndicator">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        
+        <div class="chat-input">
+            <div class="checkbox-container" id="checkboxContainer">
+                <h4>Please select your employment status:</h4>
+                <div class="checkbox-options">
+                    <div class="checkbox-option">
+                        <input type="radio" name="employment" id="employed" value="Employed" onchange="handleEmploymentSelection()">
+                        <label for="employed">Employed</label>
+                    </div>
+                    <div class="checkbox-option">
+                        <input type="radio" name="employment" id="self-employed" value="Self-employed" onchange="handleEmploymentSelection()">
+                        <label for="self-employed">Self-employed</label>
+                    </div>
+                    <div class="checkbox-option">
+                        <input type="radio" name="employment" id="student" value="Student" onchange="handleEmploymentSelection()">
+                        <label for="student">Student</label>
+                    </div>
+                    <div class="checkbox-option">
+                        <input type="radio" name="employment" id="retired" value="Retired" onchange="handleEmploymentSelection()">
+                        <label for="retired">Retired</label>
+                    </div>
+                    <div class="checkbox-option">
+                        <input type="radio" name="employment" id="unemployed" value="Unemployed" onchange="handleEmploymentSelection()">
+                        <label for="unemployed">Unemployed</label>
+                    </div>
+                </div>
+            </div>
+            <div class="text-input-row">
+                <input type="text" id="userInput" placeholder="Type your message here..." onkeypress="handleKeyPress(event)">
+                <button onclick="sendMessage()" id="sendButton">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api/chat';
+        const INIT_URL = 'http://localhost:5000/api/init';
+        let currentState = 'greeting';
+        let selectedEmployment = null;
+        
+        function addMessage(content, isUser) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingIndicator = document.getElementById('typingIndicator');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = isUser ? 'U' : 'TD';
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            
+            // Format the content with markdown-like styling
+            let formattedContent = content
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+            
+            messageContent.innerHTML = formattedContent;
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(messageContent);
+            
+            messagesContainer.insertBefore(messageDiv, typingIndicator);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTyping() {
+            document.getElementById('typingIndicator').classList.add('active');
+            document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+        }
+
+        function hideTyping() {
+            document.getElementById('typingIndicator').classList.remove('active');
+        }
+
+        function handleEmploymentSelection() {
+            const selectedOption = document.querySelector('input[name="employment"]:checked');
+            if (selectedOption) {
+                selectedEmployment = selectedOption.value;
+                document.getElementById('sendButton').disabled = false;
+            }
+        }
+
+        async function sendMessage() {
+            // If in employment selection mode, use selected radio value
+            if (currentState === 'ask_employment' && selectedEmployment) {
+                await submitEmployment();
+                return;
+            }
+            
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addMessage(message, true);
+            input.value = '';
+            input.disabled = true;
+            document.getElementById('sendButton').disabled = true;
+            
+            // Show typing indicator
+            showTyping();
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+                
+                const data = await response.json();
+                
+                hideTyping();
+                
+                // Add bot response
+                addMessage(data.response, false);
+                
+                // Update current state
+                currentState = data.state;
+                
+                // Show checkbox if asking for employment
+                if (data.state === 'ask_employment') {
+                    document.getElementById('checkboxContainer').classList.add('active');
+                    document.getElementById('userInput').disabled = true;
+                    document.getElementById('sendButton').disabled = true;
+                    selectedEmployment = null;
+                    // Clear any previous selection
+                    document.querySelectorAll('input[name="employment"]').forEach(radio => {
+                        radio.checked = false;
+                    });
+                } else {
+                    document.getElementById('checkboxContainer').classList.remove('active');
+                    document.getElementById('userInput').disabled = false;
+                    document.getElementById('sendButton').disabled = false;
+                    selectedEmployment = null;
+                }
+                
+                // If profile is complete, show additional info
+                if (data.customer_profile) {
+                    console.log('Customer Profile:', data.customer_profile);
+                    console.log('Recommended Offers:', data.offers);
+                }
+                
+            } catch (error) {
+                hideTyping();
+                addMessage("I apologize, but I'm having trouble connecting right now. Please try again later.", false);
+                console.error('Error:', error);
+            }
+            
+            input.disabled = false;
+            document.getElementById('sendButton').disabled = false;
+            input.focus();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        async function resetChat() {
+            try {
+                await fetch('http://localhost:5000/api/reset', {
+                    method: 'POST'
+                });
+                
+                const messagesContainer = document.getElementById('chatMessages');
+                const typingIndicator = document.getElementById('typingIndicator');
+                
+                // Remove all messages except typing indicator
+                while (messagesContainer.firstChild && messagesContainer.firstChild !== typingIndicator) {
+                    messagesContainer.removeChild(messagesContainer.firstChild);
+                }
+                
+                // Hide checkbox if visible
+                document.getElementById('checkboxContainer').classList.remove('active');
+                
+                // Re-enable input
+                document.getElementById('userInput').disabled = false;
+                document.getElementById('sendButton').disabled = false;
+                
+                // Clear input
+                document.getElementById('userInput').value = '';
+                
+                // Initialize new conversation
+                await initChat();
+                
+            } catch (error) {
+                console.error('Error resetting chat:', error);
+            }
+        }
+
+        async function submitEmployment() {
+            const selectedOption = document.querySelector('input[name="employment"]:checked');
+            
+            if (!selectedOption) {
+                alert('Please select an employment status');
+                return;
+            }
+            
+            const employment = selectedOption.value;
+            
+            // Add user message
+            addMessage(employment, true);
+            
+            // Hide checkbox
+            document.getElementById('checkboxContainer').classList.remove('active');
+            
+            // Show typing indicator
+            showTyping();
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: employment })
+                });
+                
+                const data = await response.json();
+                
+                hideTyping();
+                
+                // Add bot response
+                addMessage(data.response, false);
+                
+                // Update current state
+                currentState = data.state;
+                
+                // Re-enable input
+                document.getElementById('userInput').disabled = false;
+                document.getElementById('sendButton').disabled = false;
+                document.getElementById('userInput').focus();
+                
+                // If profile is complete, show additional info
+                if (data.customer_profile) {
+                    console.log('Customer Profile:', data.customer_profile);
+                    console.log('Recommended Offers:', data.offers);
+                }
+                
+            } catch (error) {
+                hideTyping();
+                addMessage("I apologize, but I'm having trouble connecting right now. Please try again later.", false);
+                console.error('Error:', error);
+            }
+        }
+
+        async function initChat() {
+            try {
+                const response = await fetch(INIT_URL);
+                const data = await response.json();
+                
+                // Add bot greeting
+                addMessage(data.response, false);
+                
+                // Update current state
+                currentState = data.state;
+                
+            } catch (error) {
+                console.error('Error initializing chat:', error);
+            }
+        }
+
+        // Start the conversation when page loads
+        window.onload = function() {
+            setTimeout(() => {
+                initChat();
+            }, 500);
+        };
+    </script>
+</body>
+</html>

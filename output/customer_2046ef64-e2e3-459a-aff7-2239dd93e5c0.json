@@ -1,0 +1,16 @@
+{
+    "name": "Sunil",
+    "gender": "Unknown",
+    "dob": "1986-03-07",
+    "age": 40,
+    "annual_income": 131000.0,
+    "monthly_housing": 4500.0,
+    "debt_to_income_ratio": 41.221374045801525,
+    "employment_status": "Employed",
+    "has_savings": false,
+    "segment": "Middle Age (35-49) - Upper Middle Income",
+    "income_group": "Upper Middle Income",
+    "age_group": "Middle Age (35-49)",
+    "user_id": "2046ef64-e2e3-459a-aff7-2239dd93e5c0",
+    "timestamp": "2026-05-05T20:44:02.552237"
+}
